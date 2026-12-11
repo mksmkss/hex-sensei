@@ -42,8 +42,15 @@
       "artifactName": "ColonistSensei-mac-${arch}.${ext}"
     },
     "win": {
-      "target": "nsis",
-      "artifactName": "ColonistSensei-Setup.${ext}"
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ColonistSensei-win-x64.${ext}"
     }
   },
   "dependencies": {

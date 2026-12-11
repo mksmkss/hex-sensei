@@ -27,6 +27,8 @@ curl -fsSL https://raw.githubusercontent.com/mksmkss/colonist-sensei/main/instal
 irm https://raw.githubusercontent.com/mksmkss/colonist-sensei/main/install.ps1 | iex
 ```
 
+Windows では `%LOCALAPPDATA%\Programs\Colonist Sensei` に入り、スタートメニューとデスクトップにショートカットを作ります。削除するときは、このフォルダとショートカットを消します。
+
 更新するときは、アプリを終了して同じコマンドをもう一度実行します。成績は消えません。
 
 署名していないアプリなので、[Releases](https://github.com/mksmkss/colonist-sensei/releases) からブラウザでダウンロードすると、OS の警告が出ます。上のコマンドを使ってください。
