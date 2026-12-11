@@ -1,0 +1,63 @@
+{
+  "name": "colonist-sensei",
+  "productName": "Colonist Sensei",
+  "version": "0.1.0",
+  "description": "colonist.io を開いて遊び、試合後に自動で分析するアプリ",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/fetch-wheels.js",
+    "start": "electron .",
+    "icon": "electron scripts/make-icon.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "electron test/e2e.js",
+    "dist": "electron-builder --publish never"
+  },
+  "build": {
+    "appId": "io.github.mksmkss.colonist-sensei",
+    "files": [
+      "src/**",
+      "py/**",
+      "wheels/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "py/**",
+      "wheels/**",
+      "node_modules/pyodide/**",
+      "src/analyzer-worker.js"
+    ],
+    "mac": {
+      "identity": "-",
+      "hardenedRuntime": false,
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ColonistSensei-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": "nsis",
+      "artifactName": "ColonistSensei-Setup.${ext}"
+    }
+  },
+  "dependencies": {
+    "pyodide": "^314.0.8"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "ws": "^8.23.2"
+  },
+  "license": "MIT",
+  "author": "mksmkss",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mksmkss/colonist-sensei.git"
+  }
+}

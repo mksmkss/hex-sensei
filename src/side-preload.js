@@ -1,0 +1,18 @@
+const { contextBridge, ipcRenderer } = require('electron');
+
+const call = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
+const on = (channel) => (fn) => ipcRenderer.on(channel, (_e, d) => fn(d));
+
+contextBridge.exposeInMainWorld('sensei', {
+  summary: call('summary'),
+  report: call('report'),
+  importFolder: call('import'),
+  setSide: call('setSide'),
+  settings: call('settings'),
+  saveSettings: call('saveSettings'),
+  openData: call('openData'),
+  onStatus: on('status'),
+  onAnalyzed: on('analyzed'),
+  onRolls: on('rolls'),
+  onSide: on('side'),
+});

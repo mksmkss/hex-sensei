@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self' data: about:">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 13px/1.6 -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; color: #222; border-left: 1px solid #ddd; background: #fff; }
+  nav { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid #ddd; }
+  button { font: inherit; border: 0; border-radius: 6px; padding: 5px 12px; background: #eef0f3; cursor: pointer; }
+  button[aria-selected="true"] { background: #2a6fdb; color: #fff; }
+  #wide { margin-left: auto; }
+  nav button { padding: 5px 9px; white-space: nowrap; }
+  #open { margin: 8px 3px; padding: 5px 7px; }
+  body.closed > :not(#open) { display: none !important; }
+  body:not(.closed) > #open { display: none; }
+  .bar { display: grid; grid-template-columns: 22px 1fr 70px; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
+  .bar span:first-child { text-align: right; }
+  .track { position: relative; height: 16px; background: #f1f3f6; border-radius: 4px; }
+  .fill { height: 100%; background: #2a6fdb; border-radius: 4px; }
+  .mark { position: absolute; top: -1px; bottom: -1px; width: 2px; background: #999; }
+  .note { color: #777; font-size: 12px; }
+  label { display: block; margin-bottom: 10px; }
+  #status { padding: 8px 12px; background: #eef4ff; }
+  #status.error { background: #fdecea; }
+  section { flex: 1; overflow: auto; min-height: 0; }
+  #teacher { display: flex; flex-direction: column; }
+  iframe { flex: 1; border: 0; width: 100%; }
+  [hidden] { display: none !important; }
+  .pad { padding: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tile { background: #f6f8fb; border-radius: 8px; padding: 8px; }
+  .tile b { display: block; font-size: 20px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+  th, td { text-align: left; padding: 5px 4px; border-bottom: 1px solid #eee; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f3f6fc; }
+</style>
+</head>
+<body>
+  <button id="open" title="サイドバーを開く">◀</button>
+  <nav>
+    <button id="tab-dice" aria-selected="false">出目</button>
+    <button id="tab-teacher" aria-selected="true">先生</button>
+    <button id="tab-history" aria-selected="false">成績</button>
+    <button id="tab-settings" aria-selected="false">設定</button>
+    <button id="wide" title="広げる／戻す">⇔</button>
+    <button id="close" title="たたむ">▶</button>
+  </nav>
+  <div id="status" hidden></div>
+  <section id="dice" class="pad" hidden>
+    <p id="rollcount">まだサイコロは振られていません。</p>
+    <div id="bars"></div>
+    <p id="recent"></p>
+    <p class="note">灰色の線は、確率どおりに出た場合の回数です。</p>
+  </section>
+  <section id="teacher">
+    <p class="pad" id="empty">試合が終わると、ここに先生の分析が自動で出ます。</p>
+    <iframe id="report" sandbox="" hidden></iframe>
+  </section>
+  <section id="history" class="pad" hidden>
+    <div class="tiles" id="tiles"></div>
+    <table><thead><tr><th>試合</th><th>順位</th><th>点</th><th>勝者</th></tr></thead><tbody id="games"></tbody></table>
+    <button id="import">過去の試合を取り込む</button>
+  </section>
+  <section id="settings" class="pad" hidden>
+    <label><input type="checkbox" id="tradeKeys"> 取引のショートカット（x で断る・a で受ける）</label>
+    <label><input type="checkbox" id="hideAds"> colonist.io の広告の枠を隠す</label>
+    <p><button id="openData">保存先のフォルダを開く</button></p>
+    <p class="note">colonist.io の表示言語は English にしてください（分析は英語のログを読みます）。</p>
+    <p class="note">非公式のアプリです。colonist.io の利用規約は、リプレイや統計の収集などを禁じています。アカウントが停止される可能性を理解したうえで使ってください。</p>
+    <p class="note" id="version"></p>
+  </section>
+  <script src="side.js"></script>
+</body>
+</html>

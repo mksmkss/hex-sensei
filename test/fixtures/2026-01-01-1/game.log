@@ -1,0 +1,34 @@
+Alice placed a Settlement [settlement]
+Alice placed a Road [road]
+Bob placed a Settlement [settlement]
+Bob placed a Road [road]
+Bob placed a Settlement [settlement]
+Bob placed a Road [road]
+Bob received starting resources [Grain][Ore][Wool]
+Alice placed a Settlement [settlement]
+Alice placed a Road [road]
+Alice received starting resources [Lumber][Brick][Grain]
+----------
+Alice rolled 🎲3 🎲3
+Alice got [Lumber][Brick]
+Bob got [Ore]
+Alice built a Road [road]
+----------
+Bob rolled 🎲4 🎲4
+Bob got [Grain][Grain]
+Bob bought [Development Card]
+----------
+Alice rolled 🎲1 🎲6
+You stole [Ore] from Bob
+Alice built a City [city]
+----------
+Bob rolled 🎲5 🎲4
+Alice got [Wool]
+Bob gave bank [Grain][Grain][Grain][Grain] and took [Brick]
+Bob wants to give [Brick] for [Ore]
+Bob gave [Brick] and got [Ore] from Alice
+----------
+Alice rolled 🎲2 🎲3
+Alice got [Grain]
+Alice built a Settlement [settlement]
+🏆 Alice won the game! 🏆
