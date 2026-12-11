@@ -1,8 +1,8 @@
 {
-  "name": "colonist-sensei",
-  "productName": "Colonist Sensei",
-  "version": "0.1.0",
-  "description": "colonist.io を開いて遊び、試合後に自動で分析するアプリ",
+  "name": "hex-sensei",
+  "productName": "Hex Sensei",
+  "version": "0.2.0",
+  "description": "対戦ゲームをアプリで開いて遊び、試合後に自動で分析するアプリ",
   "main": "src/main.js",
   "private": true,
   "scripts": {
@@ -14,7 +14,7 @@
     "dist": "electron-builder --publish never"
   },
   "build": {
-    "appId": "io.github.mksmkss.colonist-sensei",
+    "appId": "io.github.mksmkss.hex-sensei",
     "files": [
       "src/**",
       "py/**",
@@ -39,7 +39,7 @@
           ]
         }
       ],
-      "artifactName": "ColonistSensei-mac-${arch}.${ext}"
+      "artifactName": "HexSensei-mac-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -50,7 +50,7 @@
           ]
         }
       ],
-      "artifactName": "ColonistSensei-win-x64.${ext}"
+      "artifactName": "HexSensei-win-x64.${ext}"
     }
   },
   "dependencies": {
@@ -65,6 +65,6 @@
   "author": "mksmkss",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mksmkss/colonist-sensei.git"
+    "url": "https://github.com/mksmkss/hex-sensei.git"
   }
 }

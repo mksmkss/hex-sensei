@@ -1,5 +1,5 @@
-// 本物の colonist.io には触れずに、アプリ全体を通しで確かめる。
-// 偽の colonist.io（ログ欄・WebSocket・リプレイAPI）を差し込み、試合終了 → 自動分析 → 先生タブ表示まで進める。
+// 本物のサイトには触れずに、アプリ全体を通しで確かめる。
+// 偽のゲームサイト（ログ欄・WebSocket・リプレイAPI）を差し込み、試合終了 → 自動分析 → 先生タブ表示まで進める。
 // 使い方: npx electron test/e2e.js [試合フォルダ（game.log と replay.json）] [画面の保存先]
 const { app, session, webContents, BaseWindow } = require('electron');
 const fs = require('fs');
@@ -59,7 +59,7 @@ server.on('connection', async (ws) => {
 });
 
 app.whenReady().then(() => {
-  session.fromPartition('persist:colonist').protocol.handle('https', (req) => {
+  session.fromPartition('persist:game').protocol.handle('https', (req) => {
     const url = new URL(req.url);
     if (url.pathname.startsWith('/api/replay/')) {
       return replay ? new Response(replay, { headers: { 'content-type': 'application/json' } }) : new Response('', { status: 404 });

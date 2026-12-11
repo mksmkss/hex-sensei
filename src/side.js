@@ -93,8 +93,11 @@ $('wide').onclick = () => sensei.setSide(side === 'wide' ? 'narrow' : 'wide');
 $('close').onclick = () => sensei.setSide('closed');
 $('open').onclick = () => sensei.setSide('narrow');
 $('import').onclick = async () => {
-  const { count } = await sensei.importFolder();
-  status({ info: `${count}試合を取り込みました。` });
+  const { canceled, found, count, failed } = await sensei.importFolder();
+  if (canceled) return;
+  if (!found) status({ error: '試合が見つかりません。2026-12-08-1 のような試合フォルダか、その上のフォルダを選んでください。' });
+  else if (failed) status({ error: `${count}試合を取り込みました。${failed}試合は分析できませんでした。` });
+  else status({ info: count ? `${count}試合を取り込みました。` : '選んだ試合は、取り込み済みです。' });
   refresh();
 };
 $('openData').onclick = () => sensei.openData();

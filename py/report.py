@@ -1,10 +1,10 @@
-"""カタン（colonist.io）の試合ログを保存・集計し、試合ごとのレポートと通算成績を作る。
+"""対戦ゲームの試合ログを保存・集計し、試合ごとのレポートと通算成績を作る。
 
 使い方:
-  python3 catan.py ingest [--push]                # 拡張が games/ に保存した新しい試合を取り込む
-  python3 catan.py add [ログファイル] [--push]   # 省略時はクリップボードから読む
-  python3 catan.py build <試合ID>                # 1試合のレポートを作り直す
-  python3 catan.py build-all                     # 全試合と README を作り直す
+  python3 report.py ingest [--push]                # 拡張が games/ に保存した新しい試合を取り込む
+  python3 report.py add [ログファイル] [--push]   # 省略時はクリップボードから読む
+  python3 report.py build <試合ID>                # 1試合のレポートを作り直す
+  python3 report.py build-all                     # 全試合と README を作り直す
 """
 import argparse
 import json
@@ -51,7 +51,7 @@ def analyze(text: str) -> dict:
         if m and m.group(1) not in players:
             players.append(m.group(1))
     if not players:
-        sys.exit("プレイヤーが見つかりません。colonist.io のログを貼ってください。")
+        sys.exit("プレイヤーが見つかりません。ゲームの試合ログを貼ってください。")
 
     turn = 0
     rolls, roll_by = [], []
@@ -368,7 +368,7 @@ def replay_section(gdir: Path, R: dict) -> str:
 
 <h2>資源の収支</h2>
 <table><tr><th>プレイヤー</th><th>出目</th><th>交換で得</th><th>盗み</th><th>発展</th><th>交換で出</th><th>盗まれ</th><th>捨て札</th><th>盗賊で止まった</th></tr>{rrow}</table>
-<p class=note>枚数。出目には初期配置でもらった分も含む（colonist.io の集計）。</p>
+<p class=note>枚数。出目には初期配置でもらった分も含む（ゲーム側の集計）。</p>
 
 <h2>発展カード</h2>
 <table><tr><th>プレイヤー</th><th>買った枚数</th><th>使ったカード</th></tr>{drow}</table>
@@ -500,9 +500,9 @@ def render(gdir: Path):
     else:
         sub = f"{label(gdir.name)}・{len(P)}人戦・全{s['turns']}ターン・勝者 {w or '不明'}"
 
-    title = meta.get("title") or f"カタン {label(gdir.name)}"
+    title = meta.get("title") or f"試合 {label(gdir.name)}"
     html = f"""<!DOCTYPE html><html lang=ja><head><meta charset=utf-8><title>{title}</title><style>{CSS}</style></head><body>
-<h1>カタン 試合分析レポート</h1>
+<h1>試合分析レポート</h1>
 <div class=sub>{sub}</div>
 <div class=summary><b>要点</b><ul>{''.join(f'<li>{x}</li>' for x in highlights(s))}</ul></div>
 
@@ -587,9 +587,9 @@ def index():
         f"| {k} | {v['n']} | {v['win']} | {sum(v['rank']) / len(v['rank']):.1f} |" if v["rank"] else f"| {k} | {v['n']} | - | - |"
         for k, v in sorted(days.items(), reverse=True))
     regulars = "、".join(f"{p}（{c}回）" for p, c in opp.most_common(5) if c >= 2) or "まだなし"
-    readme = f"""# カタン 試合ログと分析
+    readme = f"""# 試合ログと分析
 
-colonist.io の試合ログを保存し、試合ごとに分析レポート（PDF）を作っています。
+対戦ゲームの試合ログを保存し、試合ごとに分析レポート（PDF）を作っています。
 
 ## 通算成績（{ME}）
 
@@ -613,15 +613,15 @@ colonist.io の試合ログを保存し、試合ごとに分析レポート（PD
 
 ## 試合の追加
 
-[Colonist Log Saver](https://github.com/mksmkss/Colonist-Log-Saver) を入れておくと、試合が終わったときにログ（TXT）とリプレイ（JSON）が自動で保存されます。拡張の設定の「保存先のフォルダ」で、このリポジトリの `games/` を選んでおくと、拡張が `games/<日付>-<その日の何試合目>/` を作ってそこに保存します。取り込むときは次を実行します。
+[Hex Log Saver](https://github.com/mksmkss/hex-log-saver) を入れておくと、試合が終わったときにログ（TXT）とリプレイ（JSON）が自動で保存されます。拡張の設定の「保存先のフォルダ」で、このリポジトリの `games/` を選んでおくと、拡張が `games/<日付>-<その日の何試合目>/` を作ってそこに保存します。取り込むときは次を実行します。
 
 ```sh
-python3 catan.py ingest --push
+python3 report.py ingest --push
 ```
 
-`games/` の中のまだ登録していない試合フォルダについて、レポートと README を作り、GitHub に push します（拡張が保存した元のファイルは Git に入れません）。同じログは二重に登録しません。ダウンロードフォルダなどに平らに保存したファイルを取り込むときは `python3 catan.py ingest ~/Downloads/colonist-log-saver --push` のようにフォルダを指定します（取り込んだファイルは `processed/` に移ります）。
+`games/` の中のまだ登録していない試合フォルダについて、レポートと README を作り、GitHub に push します（拡張が保存した元のファイルは Git に入れません）。同じログは二重に登録しません。ダウンロードフォルダなどに平らに保存したファイルを取り込むときは `python3 report.py ingest ~/Downloads/hex-log-saver --push` のようにフォルダを指定します（取り込んだファイルは `processed/` に移ります）。
 
-ログを手でコピーした場合は `python3 catan.py add --push` で、クリップボードから1試合を登録できます。過去の試合を後から登録するときは `--date 2026-12-07` で日付を指定します。講評を書くときは、その試合のフォルダに `notes.md` を置いて `python3 catan.py build <試合ID>` を実行します。Claude に頼んだ詳しい分析は、その試合のフォルダの `analysis.md` と `analysis.pdf` に置きます（自動では作りません）。
+ログを手でコピーした場合は `python3 report.py add --push` で、クリップボードから1試合を登録できます。過去の試合を後から登録するときは `--date 2026-12-07` で日付を指定します。講評を書くときは、その試合のフォルダに `notes.md` を置いて `python3 report.py build <試合ID>` を実行します。Claude に頼んだ詳しい分析は、その試合のフォルダの `analysis.md` と `analysis.pdf` に置きます（自動では作りません）。
 """
     (ROOT / "README.md").write_text(readme)
 
@@ -634,7 +634,7 @@ def norm_log(t: str) -> str:
 def check_log(text: str, skip: Path | None = None):
     """登録できるログか確かめる。できないときは ValueError。"""
     if "rolled" not in text:
-        raise ValueError("ログに見えません（rolled の行がない）。英語表示の colonist.io の試合ログが必要です。")
+        raise ValueError("ログに見えません（rolled の行がない）。英語表示の試合ログが必要です。")
     for d in GAMES.glob("*/game.log"):
         if d.parent != skip and norm_log(d.read_text()) == norm_log(text):
             raise ValueError(f"同じログが既に {d.parent.name} にあります（二重登録を止めました）。")
@@ -663,14 +663,19 @@ def push(message: str):
     subprocess.run(["git", "-C", str(ROOT), "push"], check=True)
 
 
+def saved_logs(d: Path) -> list:
+    """拡張が保存したログ。colonist- は拡張の以前の名前で保存した分"""
+    return sorted([*d.glob("hex-*.txt"), *d.glob("colonist-*.txt")], key=lambda p: p.name.split("-", 1)[1])
+
+
 def ingest_games(do_push: bool):
     """拡張が games/<日付>-<何試合目>/ に直接保存した試合を、そのフォルダのまま登録する。
-    フォルダの中の colonist-*.txt をログ、同じ名前の .json をリプレイとして使う（元のファイルは残す）。"""
+    フォルダの中の hex-*.txt（以前の名前のファイルも可）をログ、同じ名前の .json をリプレイとして使う（元のファイルは残す）。"""
     added = []
     for d in sorted((d for d in GAMES.iterdir() if d.is_dir()), key=game_key):
         if (d / "game.log").exists() or not re.match(r"\d{4}-\d{2}-\d{2}-\d+$", d.name):
             continue
-        txts = sorted(d.glob("colonist-*.txt"))
+        txts = saved_logs(d)
         if not txts:
             continue
         txt = txts[-1]
@@ -698,7 +703,7 @@ def ingest_games(do_push: bool):
 
 
 def ingest(folder: Path, do_push: bool):
-    """Colonist Log Saver が保存した colonist-YYYYMMDD-HHMMSS-<試合ID>.txt（と同名の .json）を取り込む。
+    """Hex Log Saver が保存した hex-YYYYMMDD-HHMMSS-<試合ID>.txt（と同名の .json）を取り込む。
     取り込んだファイル（登録できなかったものも）は folder/processed/ に移す。"""
     try:
         list(folder.iterdir())  # 読めないときに黙って「0件」にしないため、先に確かめる
@@ -708,8 +713,8 @@ def ingest(folder: Path, do_push: bool):
         sys.exit(f"{folder} がありません。拡張の保存先を確かめてください。")
     done = folder / "processed"
     added = []
-    for txt in sorted(folder.glob("colonist-*.txt")):
-        m = re.match(r"colonist-(\d{4})(\d{2})(\d{2})-\d{6}-", txt.name)
+    for txt in saved_logs(folder):
+        m = re.match(r"(?:hex|colonist)-(\d{4})(\d{2})(\d{2})-\d{6}-", txt.name)
         if not m:
             continue
         js = txt.with_suffix(".json")

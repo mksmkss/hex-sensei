@@ -1,11 +1,11 @@
-# Colonist Sensei を Windows に入れる（更新も同じコマンド）
+# Hex Sensei を Windows に入れる（更新も同じコマンド）
 & {
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue'
-  $name = 'Colonist Sensei'
-  $url = 'https://github.com/mksmkss/colonist-sensei/releases/latest/download/ColonistSensei-win-x64.zip'
+  $name = 'Hex Sensei'
+  $url = 'https://github.com/mksmkss/hex-sensei/releases/latest/download/HexSensei-win-x64.zip'
   $dest = Join-Path $env:LOCALAPPDATA "Programs\$name"
-  $zip = Join-Path $env:TEMP 'ColonistSensei.zip'
+  $zip = Join-Path $env:TEMP 'HexSensei.zip'
   if (Get-Process -Name $name -ErrorAction SilentlyContinue) { throw "$name を終了してから、もう一度実行してください。" }
   Write-Host 'ダウンロードしています（約150MB）…'
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12

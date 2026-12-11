@@ -1,8 +1,8 @@
-// colonist.io の画面に付けるスクリプト。Colonist Log Saver 拡張の取得処理を移したもの。
+// ゲーム画面に付けるスクリプト。Hex Log Saver 拡張の取得処理を移したもの。
 // 通信は読むだけで書き換えない。試合が終わったら、ログとリプレイをアプリに渡す。
 const { contextBridge, ipcRenderer } = require('electron');
 
-const TAG = '__colonistSensei';
+const TAG = '__hexSensei';
 
 // ---- ページ本体の側で動く部分（この関数は丸ごとページに渡るので、外の変数は使えない） ----
 function capture(TAG) {
@@ -120,8 +120,8 @@ function capture(TAG) {
   window.WebSocket = WrappedWebSocket;
 }
 
-const onColonist = location.hostname === 'colonist.io';
-if (onColonist && process.isMainFrame) contextBridge.executeInMainWorld({ func: capture, args: [TAG] });
+const onGame = location.hostname === 'colonist.io';
+if (onGame && process.isMainFrame) contextBridge.executeInMainWorld({ func: capture, args: [TAG] });
 
 // ---- ログ欄の収集（仮想スクロールなので data-index をキーに溜める） ----
 const entries = new Map();
@@ -249,7 +249,7 @@ function applyAds() {
 }
 
 // ---- 出目の集計と、試合終了の受け渡し ----
-if (onColonist && process.isMainFrame) {
+if (onGame && process.isMainFrame) {
   let gameKey = location.hash || location.pathname;
   let waiting = null;
   let sentRolls = '';

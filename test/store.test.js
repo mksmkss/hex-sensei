@@ -35,3 +35,18 @@ test('通算は自分が参加して分析できた試合だけを数える', ()
   }));
   assert.deepStrictEqual(s.summary().total, { count: 1, wins: 1, rank: 1, vp: 10, income: 20 });
 });
+
+test('試合フォルダそのものでも、上のフォルダでも取り込める', () => {
+  const fs = require('fs'), path = require('path'), os = require('os');
+  const { findGames } = require('../src/store');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sensei-find-'));
+  const put = (dir, name, text) => { fs.mkdirSync(path.join(root, 'games', dir), { recursive: true }); fs.writeFileSync(path.join(root, 'games', dir, name), text); };
+  put('2026-01-02-10', 'game.log', 'c');
+  put('2026-01-02-2', 'colonist-20260102-000000-1.txt', 'b');
+  put('2026-01-02-2', 'colonist-20260102-000000-1.json', '{}');
+  put('2026-01-01-1', 'game.log', 'a');
+  put('replays', 'x.json', '{}');
+  assert.deepStrictEqual(findGames([root]).map((g) => g.log), ['a', 'b', 'c']);
+  const one = findGames([path.join(root, 'games', '2026-01-02-2')]);
+  assert.deepStrictEqual(one.map((g) => [g.date, g.log, g.replay]), [['2026-01-02', 'b', '{}']]);
+});

@@ -2,7 +2,7 @@ const { app, BaseWindow, WebContentsView, ipcMain, dialog, shell, session, Menu 
 const fs = require('fs');
 const path = require('path');
 const { Worker } = require('worker_threads');
-const { Store } = require('./store');
+const { Store, findGames } = require('./store');
 
 const SIDE = { closed: 36, narrow: 360, wide: 720 };
 const HOME = 'https://colonist.io/';
@@ -71,7 +71,7 @@ async function analyze(id) {
 
 function lastName() {
   for (const id of store.ids()) {
-    const me = store.meta(id).me;
+    const me = store.meta(id).me || store.nameFromReplay(id);
     if (me) return me;
   }
   return '';
@@ -85,7 +85,7 @@ async function onGameData({ log, replay }) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, `${stamp}.log`), log);
     if (replay) fs.writeFileSync(path.join(dir, `${stamp}.json`), replay);
-    notify('status', { error: 'ログを読めませんでした。colonist.io の表示言語を English にしてください。' });
+    notify('status', { error: 'ログを読めませんでした。ゲームの表示言語を English にしてください。' });
     return;
   }
   const id = store.add({ log, replay });
@@ -99,32 +99,24 @@ async function onGameData({ log, replay }) {
   }
 }
 
-// catan-analysis の games/ のような、過去の試合フォルダを取り込む
+// hex-analysis の games/ のような、過去の試合フォルダを取り込む
 async function importFolder() {
-  const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: '試合フォルダの入った場所を選ぶ' });
-  if (r.canceled) return { count: 0 };
-  const root = r.filePaths[0];
+  const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'multiSelections'], title: '試合フォルダ（複数可）か、その上のフォルダを選ぶ' });
+  if (r.canceled) return { canceled: true };
+  // 先に全部登録する。リプレイのない試合でも、ほかの試合のリプレイから自分の名前が分かる
+  const found = findGames(r.filePaths);
+  const ids = [...new Set(found.map((g) => store.add(g)))].filter((id) => !store.report(id));
   let count = 0;
-  for (const name of fs.readdirSync(root).sort()) {
-    const m = name.match(/^(\d{4}-\d{2}-\d{2})-\d+$/);
-    const logFile = path.join(root, name, 'game.log');
-    if (!m || !fs.existsSync(logFile)) continue;
-    const rp = path.join(root, name, 'replay.json');
-    const id = store.add({
-      log: fs.readFileSync(logFile, 'utf8'),
-      replay: fs.existsSync(rp) ? fs.readFileSync(rp, 'utf8') : null,
-      date: m[1],
-    });
-    if (store.report(id)) continue;
-    notify('status', { busy: `${name} を分析しています…` });
+  for (const id of ids) {
+    notify('status', { busy: `${id} を分析しています…` });
     try {
       await analyze(id);
       count++;
     } catch (e) {
-      console.error(name, e);
+      console.error(id, e);
     }
   }
-  return { count };
+  return { found: found.length, count, failed: ids.length - count };
 }
 
 function layout() {
@@ -151,7 +143,7 @@ function buildMenu() {
       label: '表示',
       submenu: [
         { label: 'ゲーム画面を読み込み直す', accelerator: 'CmdOrCtrl+R', click: () => web().reload() },
-        { label: 'colonist.io のトップへ', click: () => web().loadURL(HOME) },
+        { label: 'ゲームのトップへ', click: () => web().loadURL(HOME) },
         { label: '戻る', accelerator: process.platform === 'darwin' ? 'Cmd+[' : 'Alt+Left', click: () => web().navigationHistory.goBack() },
         { label: 'サイドバーを開閉', accelerator: 'CmdOrCtrl+B', click: () => setSide(sideMode === 'closed' ? 'narrow' : 'closed') },
         { type: 'separator' },
@@ -164,9 +156,9 @@ function buildMenu() {
 }
 
 function createWindow() {
-  win = new BaseWindow({ width: 1500, height: 900, minWidth: 1000, minHeight: 640, title: 'Colonist Sensei' });
+  win = new BaseWindow({ width: 1500, height: 900, minWidth: 1000, minHeight: 640, title: 'Hex Sensei' });
 
-  const gameSession = session.fromPartition('persist:colonist');
+  const gameSession = session.fromPartition('persist:game');
   // 英語表示のログしか分析できないので、ブラウザの言語を英語として伝える。
   // 一部のログイン先は Electron を拒むので、UA は普通の Chrome にする
   gameSession.setUserAgent(gameSession.getUserAgent().replace(/ (?!Chrome|Safari)[\w-]*(Electron|olonist[\w -]*ensei)\/\S+/gi, ''), 'en-US,en');
