@@ -29,7 +29,7 @@ irm https://raw.githubusercontent.com/mksmkss/hex-sensei/main/install.ps1 | iex
 
 Windows では `%LOCALAPPDATA%\Programs\Hex Sensei` に入り、スタートメニューとデスクトップにショートカットを作ります。削除するときは、このフォルダとショートカットを消します。
 
-更新するときは、アプリを終了して同じコマンドをもう一度実行します。成績は消えません。
+新しい版が出ると、起動時にサイドバーにお知らせが出ます。**「今すぐ更新」を押すだけ**で、ダウンロードして入れ替え、再起動します（メニュー「表示 → アップデートを確認…」でも確認できます）。うまくいかないときは、アプリを終了して同じコマンドをもう一度実行します。どちらでも成績は消えません。
 
 署名していないアプリなので、[Releases](https://github.com/mksmkss/hex-sensei/releases) からブラウザでダウンロードすると、OS の警告が出ます。上のコマンドを使ってください。
 
@@ -58,6 +58,7 @@ npm start
 npm test        # 保存・集計・内蔵 Python の分析
 npm run e2e     # 偽のゲームサイトを使った通しテスト
 npm run dist    # 配布物を作る
+npm run release # package.json の version でリリースする（利用者に更新のお知らせが出ます）
 ```
 
 分析は `py/report.py` と `py/replay.py` を [Pyodide](https://pyodide.org)（WASM の Python）で動かしています。通信の読み取りと取引のショートカットは [Hex Log Saver](https://github.com/mksmkss/hex-log-saver) から移しました。

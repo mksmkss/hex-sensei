@@ -107,10 +107,12 @@ app.whenReady().then(async () => {
     await shot('settings.png');
     console.log('PASS 広告の切り替え');
 
+    // 画面ロック中はページ内の幅が更新されないので、実際の配置を見る
+    const sideWidth = () => require('electron').BaseWindow.getAllWindows()[0].contentView.children[1].getBounds().width;
     await js(side, `document.getElementById('close').click()`);
-    await until('たたむ', () => js(side, `window.innerWidth < 60`));
+    await until('たたむ', async () => sideWidth() < 60);
     await js(side, `document.getElementById('open').click()`);
-    await until('開く', () => js(side, `window.innerWidth > 200`));
+    await until('開く', async () => sideWidth() > 200);
     console.log('PASS サイドバーの開閉');
 
     if (await js(game, `typeof window.sensei !== 'undefined' || typeof require !== 'undefined'`)) throw new Error('ゲーム画面にアプリの機能が漏れています');

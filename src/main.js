@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { Worker } = require('worker_threads');
 const { Store, findGames } = require('./store');
+const updater = require('./updater');
 
 const SIDE = { closed: 36, narrow: 360, wide: 720 };
 const HOME = 'https://colonist.io/';
@@ -10,6 +11,8 @@ const unpacked = (p) => path.join(__dirname, '..', p).replace('app.asar', 'app.a
 
 let win, game, side, store, worker;
 let sideMode = 'narrow';
+let update = null;
+let updating = false;
 let seq = 0;
 const jobs = new Map();
 
@@ -119,6 +122,36 @@ async function importFolder() {
   return { found: found.length, count, failed: ids.length - count };
 }
 
+// 起動時と、メニューの「アップデートを確認…」で呼ぶ
+async function checkUpdate(manual) {
+  if (!app.isPackaged) return;
+  try {
+    update = await updater.check(app.getVersion());
+    if (update) {
+      if (sideMode === 'closed') setSide('narrow');
+      notify('update', update.version);
+    } else if (manual) notify('status', { info: `最新版です（${app.getVersion()}）。` });
+  } catch (e) {
+    console.error(e);
+    if (manual) notify('status', { error: 'アップデートを確認できませんでした。ネットワークを確かめてください。' });
+  }
+}
+
+async function installUpdate() {
+  if (!update || updating) return;
+  updating = true;
+  notify('status', { busy: `${update.version} をダウンロードしています…（終わると自動で再起動します）` });
+  try {
+    await updater.install(update);
+    app.quit();
+  } catch (e) {
+    console.error(e);
+    updating = false;
+    notify('update', update.version);
+    notify('status', { error: `更新できませんでした。${e.message}` });
+  }
+}
+
 function layout() {
   const { width, height } = win.getContentBounds();
   const s = Math.min(SIDE[sideMode], Math.floor(width * 0.6));
@@ -144,6 +177,7 @@ function buildMenu() {
       submenu: [
         { label: 'ゲーム画面を読み込み直す', accelerator: 'CmdOrCtrl+R', click: () => web().reload() },
         { label: 'ゲームのトップへ', click: () => web().loadURL(HOME) },
+        { label: 'アップデートを確認…', click: () => checkUpdate(true) },
         { label: '戻る', accelerator: process.platform === 'darwin' ? 'Cmd+[' : 'Alt+Left', click: () => web().navigationHistory.goBack() },
         { label: 'サイドバーを開閉', accelerator: 'CmdOrCtrl+B', click: () => setSide(sideMode === 'closed' ? 'narrow' : 'closed') },
         { type: 'separator' },
@@ -161,7 +195,8 @@ function createWindow() {
   const gameSession = session.fromPartition('persist:game');
   // 英語表示のログしか分析できないので、ブラウザの言語を英語として伝える。
   // 一部のログイン先は Electron を拒むので、UA は普通の Chrome にする
-  gameSession.setUserAgent(gameSession.getUserAgent().replace(/ (?!Chrome|Safari)[\w-]*(Electron|olonist[\w -]*ensei)\/\S+/gi, ''), 'en-US,en');
+  const ua = gameSession.getUserAgent().replace(/(like Gecko\)).*?(?= Chrome\/)/, '$1').replace(/ Electron\/\S+/, '');
+  gameSession.setUserAgent(ua, 'en-US,en');
 
   game = new WebContentsView({
     webPreferences: { session: gameSession, preload: path.join(__dirname, 'game-preload.js'), backgroundThrottling: false },
@@ -181,6 +216,7 @@ function createWindow() {
   side.webContents.on('will-navigate', (e) => e.preventDefault());
   game.webContents.loadURL(HOME);
   side.webContents.loadFile(path.join(__dirname, 'side.html'));
+  side.webContents.once('did-finish-load', () => checkUpdate(false));
 }
 
 // サイドバー以外（ゲーム画面）からの呼び出しは受け付けない
@@ -190,6 +226,7 @@ const fromGame = (ev) => game && ev.sender === game.webContents;
 function start() {
   store = new Store(path.join(app.getPath('userData'), 'games'));
   handleSide('summary', () => store.summary());
+  handleSide('installUpdate', installUpdate);
   handleSide('report', (id) => store.report(id));
   handleSide('import', importFolder);
   handleSide('setSide', setSide);

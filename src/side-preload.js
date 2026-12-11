@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('sensei', {
   settings: call('settings'),
   saveSettings: call('saveSettings'),
   openData: call('openData'),
+  installUpdate: call('installUpdate'),
+  onUpdate: on('update'),
   onStatus: on('status'),
   onAnalyzed: on('analyzed'),
   onRolls: on('rolls'),

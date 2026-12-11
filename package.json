@@ -1,7 +1,7 @@
 {
   "name": "hex-sensei",
   "productName": "Hex Sensei",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "対戦ゲームをアプリで開いて遊び、試合後に自動で分析するアプリ",
   "main": "src/main.js",
   "private": true,
@@ -11,7 +11,8 @@
     "icon": "electron scripts/make-icon.js",
     "test": "node --test test/*.test.js",
     "e2e": "electron test/e2e.js",
-    "dist": "electron-builder --publish never"
+    "dist": "electron-builder --publish never",
+    "release": "rm -rf dist && npm test && electron-builder --publish never --mac && electron-builder --publish never --win && gh release create v$npm_package_version dist/HexSensei-mac-arm64.zip dist/HexSensei-mac-x64.zip dist/HexSensei-win-x64.zip --title v$npm_package_version --generate-notes"
   },
   "build": {
     "appId": "io.github.mksmkss.hex-sensei",

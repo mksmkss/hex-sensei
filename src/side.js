@@ -101,6 +101,12 @@ $('import').onclick = async () => {
   refresh();
 };
 $('openData').onclick = () => sensei.openData();
+sensei.onUpdate((version) => {
+  $('updateText').textContent = `新しい版 ${version} があります。対戦中の場合は、終わってから更新してください。`;
+  $('update').hidden = false;
+});
+$('updateNow').onclick = () => { $('update').hidden = true; sensei.installUpdate(); };
+$('updateLater').onclick = () => { $('update').hidden = true; };
 for (const key of ['tradeKeys', 'hideAds']) $(key).onchange = (e) => sensei.saveSettings({ [key]: e.target.checked });
 sensei.settings().then((s) => {
   $('tradeKeys').checked = s.tradeKeys;

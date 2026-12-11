@@ -22,6 +22,9 @@
   .note { color: #777; font-size: 12px; }
   label { display: block; margin-bottom: 10px; }
   #status { padding: 8px 12px; background: #eef4ff; }
+  #update { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; background: #fff4d6; }
+  #update span { flex-basis: 100%; }
+  #updateNow { background: #2a6fdb; color: #fff; }
   #status.error { background: #fdecea; }
   section { flex: 1; overflow: auto; min-height: 0; }
   #teacher { display: flex; flex-direction: column; }
@@ -47,6 +50,11 @@
     <button id="wide" title="広げる／戻す">⇔</button>
     <button id="close" title="たたむ">▶</button>
   </nav>
+  <div id="update" hidden>
+    <span id="updateText"></span>
+    <button id="updateNow">今すぐ更新</button>
+    <button id="updateLater">あとで</button>
+  </div>
   <div id="status" hidden></div>
   <section id="dice" class="pad" hidden>
     <p id="rollcount">まだサイコロは振られていません。</p>
