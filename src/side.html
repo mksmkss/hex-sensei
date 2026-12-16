@@ -4,77 +4,152 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self' data: about:">
 <style>
+  :root { --ink: #16202b; --sub: #66717f; --line: #e4e7ec; --bg: #f5f6f8; --card: #fff; --accent: #2a66c8; --soft: #eaf1fc; --bad: #b3261e; }
   * { box-sizing: border-box; }
-  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 13px/1.6 -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; color: #222; border-left: 1px solid #ddd; background: #fff; }
-  nav { display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid #ddd; }
-  button { font: inherit; border: 0; border-radius: 6px; padding: 5px 12px; background: #eef0f3; cursor: pointer; }
-  button[aria-selected="true"] { background: #2a6fdb; color: #fff; }
-  #wide { margin-left: auto; }
-  nav button { padding: 5px 9px; white-space: nowrap; }
-  #open { margin: 8px 3px; padding: 5px 7px; }
-  body.closed > :not(#open) { display: none !important; }
-  body:not(.closed) > #open { display: none; }
-  .bar { display: grid; grid-template-columns: 22px 1fr 70px; gap: 8px; align-items: center; font-variant-numeric: tabular-nums; }
-  .bar span:first-child { text-align: right; }
-  .track { position: relative; height: 16px; background: #f1f3f6; border-radius: 4px; }
-  .fill { height: 100%; background: #2a6fdb; border-radius: 4px; }
-  .mark { position: absolute; top: -1px; bottom: -1px; width: 2px; background: #999; }
-  .note { color: #777; font-size: 12px; }
-  label { display: block; margin-bottom: 10px; }
-  #status { padding: 8px 12px; background: #eef4ff; }
-  #update { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; background: #fff4d6; }
-  #update span { flex-basis: 100%; }
-  #updateNow { background: #2a6fdb; color: #fff; }
-  #status.error { background: #fdecea; }
-  section { flex: 1; overflow: auto; min-height: 0; }
-  #teacher { display: flex; flex-direction: column; }
-  iframe { flex: 1; border: 0; width: 100%; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 13px/1.6 -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif; color: var(--ink); background: var(--bg); border-left: 1px solid var(--line); -webkit-font-smoothing: antialiased; user-select: none; }
   [hidden] { display: none !important; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 10px 10px; }
+  .toolbar { display: flex; gap: 2px; margin-bottom: 8px; }
+  .icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; color: var(--sub); flex: none; }
+  .icon:hover:not(:disabled) { background: var(--bg); color: var(--ink); }
+  .icon:disabled { opacity: .3; cursor: default; }
+  .spacer { flex: 1; }
+  nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 3px; background: var(--bg); border-radius: 10px; }
+  nav button { padding: 4px 0; border-radius: 8px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+  nav button[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(16 24 40 / .14); }
+
+  #open { margin: 2px 3px; }
+  body.closed { background: var(--card); }
+  body.closed > :not(#open, #nav-back-mini) { display: none !important; }
+  body:not(.closed) > #open, body:not(.closed) > #nav-back-mini { display: none; }
+  #nav-back-mini { margin: 2px 3px; }
+
+  #update, #status { margin: 10px 12px 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
+  #update { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-color: #f0d48a; background: #fff8e6; }
+  #update span { flex-basis: 100%; }
+  #status { display: flex; align-items: center; gap: 10px; border-color: #cfdef7; background: var(--soft); }
+  #status.error { border-color: #f2c4c0; background: #fdeeed; color: var(--bad); }
+  #status.busy::before { content: ''; flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #b9cdf0; border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  @media (prefers-reduced-motion: reduce) { #status.busy::before { animation: none; } }
+
+  .primary, .secondary { padding: 6px 14px; border-radius: 8px; font-weight: 600; }
+  .primary { background: var(--accent); color: #fff; }
+  .primary:hover { background: #2356aa; }
+  .secondary { border: 1px solid var(--line); background: var(--card); }
+  .secondary:hover { background: var(--bg); }
+  .wide { width: 100%; padding: 9px; }
+
+  section { flex: 1; overflow: auto; min-height: 0; }
   .pad { padding: 12px; }
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-  .tile { background: #f6f8fb; border-radius: 8px; padding: 8px; }
-  .tile b { display: block; font-size: 20px; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
-  th, td { text-align: left; padding: 5px 4px; border-bottom: 1px solid #eee; }
-  tbody tr { cursor: pointer; }
-  tbody tr:hover { background: #f3f6fc; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .note { color: var(--sub); font-size: 12px; margin: 8px 2px; }
+  h2 { margin: 16px 2px 6px; font-size: 12px; color: var(--sub); font-weight: 600; }
+  .blank { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; text-align: center; color: var(--sub); }
+  .blank b { color: var(--ink); font-size: 14px; }
+  .blank svg { width: 40px; height: 40px; stroke-width: 1.4; margin-bottom: 8px; color: #9aa6b6; }
+
+  #rollcount { margin: 0 0 14px; font-weight: 600; }
+  #bars { display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; }
+  .col { display: flex; flex-direction: column; align-items: center; font-variant-numeric: tabular-nums; }
+  .col small { height: 18px; font-size: 11px; color: var(--sub); }
+  .plot { position: relative; width: 100%; height: 132px; border-bottom: 1px solid #c5ccd6; }
+  .fill { position: absolute; left: 12%; right: 12%; bottom: 0; background: var(--accent); border-radius: 4px 4px 0 0; }
+  .mark { position: absolute; left: 4%; right: 4%; height: 2px; margin-bottom: -1px; background: var(--ink); opacity: .55; }
+  .col span { margin-top: 4px; font-weight: 600; }
+  .legend { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 16px; height: 2px; background: var(--ink); opacity: .55; }
+  #recent { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+  #recent span { text-align: center; padding: 2px 0; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #recent span:last-child { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  #teacher { display: flex; flex-direction: column; }
+  #report-back { flex: none; align-self: flex-start; margin: 8px 12px; }
+  iframe { flex: 1; border: 0; width: 100%; background: var(--bg); }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; color: var(--sub); font-size: 11px; }
+  .tile b { display: block; font-size: 20px; line-height: 1.4; color: var(--ink); }
+  #games { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .game { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  .game:hover { border-color: var(--accent); }
+  .rank { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--bg); color: var(--sub); font-weight: 700; }
+  .rank.first { background: #fbe7ab; color: #6b4d00; }
+  .game b { display: block; }
+  .game small { color: var(--sub); }
+  .points { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .points small { margin-left: 2px; font-size: 11px; font-weight: 400; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row small { display: block; color: var(--sub); }
+  .list { padding: 0; }
+  input[type="checkbox"] { appearance: none; position: relative; flex: none; width: 38px; height: 22px; margin: 0; border-radius: 11px; background: #cbd2dc; cursor: pointer; transition: background .15s; }
+  input[type="checkbox"]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .15s; }
+  input[type="checkbox"]:checked { background: var(--accent); }
+  input[type="checkbox"]:checked::after { transform: translateX(16px); }
 </style>
 </head>
 <body>
-  <button id="open" title="サイドバーを開く">◀</button>
-  <nav>
-    <button id="tab-dice" aria-selected="false">出目</button>
-    <button id="tab-teacher" aria-selected="true">先生</button>
-    <button id="tab-history" aria-selected="false">成績</button>
-    <button id="tab-settings" aria-selected="false">設定</button>
-    <button id="wide" title="広げる／戻す">⇔</button>
-    <button id="close" title="たたむ">▶</button>
-  </nav>
+  <button id="open" class="icon" title="サイドバーを開く"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4v16M13 7l-5 5 5 5M8 12h7"/></svg></button>
+  <button id="nav-back-mini" class="icon" title="前の画面に戻る" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <header>
+    <div class="toolbar">
+      <button id="nav-back" class="icon" title="戻る" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="nav-forward" class="icon" title="進む" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button id="nav-reload" class="icon" title="ゲーム画面を読み込み直す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"/></svg></button>
+      <button id="nav-home" class="icon" title="ゲームのトップへ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button>
+      <span class="spacer"></span>
+      <button id="wide" class="icon" title="広げる／戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></button>
+      <button id="close" class="icon" title="たたむ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M11 7l5 5-5 5M16 12H9"/></svg></button>
+    </div>
+    <nav>
+      <button id="tab-dice" aria-selected="false">出目</button>
+      <button id="tab-teacher" aria-selected="true">先生</button>
+      <button id="tab-history" aria-selected="false">成績</button>
+      <button id="tab-settings" aria-selected="false">設定</button>
+    </nav>
+  </header>
   <div id="update" hidden>
     <span id="updateText"></span>
-    <button id="updateNow">今すぐ更新</button>
-    <button id="updateLater">あとで</button>
+    <button id="updateNow" class="primary">今すぐ更新</button>
+    <button id="updateLater" class="secondary">あとで</button>
   </div>
   <div id="status" hidden></div>
   <section id="dice" class="pad" hidden>
-    <p id="rollcount">まだサイコロは振られていません。</p>
-    <div id="bars"></div>
-    <p id="recent"></p>
-    <p class="note">灰色の線は、確率どおりに出た場合の回数です。</p>
+    <div class="card">
+      <p id="rollcount">まだサイコロは振られていません。</p>
+      <div id="bars"></div>
+      <p class="note legend"><i></i>確率どおりに出た場合の回数</p>
+    </div>
+    <h2>直近の出目</h2>
+    <div id="recent"></div>
   </section>
   <section id="teacher">
-    <p class="pad" id="empty">試合が終わると、ここに先生の分析が自動で出ます。</p>
+    <div class="blank" id="empty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM8 13l3 3 5-6"/></svg>
+      <b>試合が終わるのを待っています</b>
+      <span>終わると、ここに先生の分析が自動で出ます。</span>
+    </div>
+    <button id="report-back" class="secondary" hidden>← 試合一覧に戻る</button>
     <iframe id="report" sandbox="" hidden></iframe>
   </section>
   <section id="history" class="pad" hidden>
     <div class="tiles" id="tiles"></div>
-    <table><thead><tr><th>試合</th><th>順位</th><th>点</th><th>勝者</th></tr></thead><tbody id="games"></tbody></table>
-    <button id="import">過去の試合を取り込む</button>
+    <h2>試合</h2>
+    <div id="games"></div>
+    <button id="import" class="secondary wide">過去の試合を取り込む</button>
   </section>
   <section id="settings" class="pad" hidden>
-    <label><input type="checkbox" id="tradeKeys"> 取引のショートカット（x で断る・a で受ける）</label>
-    <label><input type="checkbox" id="hideAds"> ゲーム画面の広告の枠を隠す</label>
-    <p><button id="openData">保存先のフォルダを開く</button></p>
+    <div class="card list">
+      <label class="row"><span>取引のショートカット<small>x で断る・a で受ける</small></span><input type="checkbox" id="tradeKeys"></label>
+      <label class="row"><span>広告の枠を隠す<small>ゲーム画面の広告を表示しない</small></span><input type="checkbox" id="hideAds"></label>
+    </div>
+    <button id="openData" class="secondary wide">保存先のフォルダを開く</button>
     <p class="note">ゲームの表示言語は English にしてください（分析は英語のログを読みます）。</p>
     <p class="note">非公式のアプリです。ゲームのサイトの利用規約は、リプレイや統計の収集などを禁じています。アカウントが停止される可能性を理解したうえで使ってください。</p>
     <p class="note" id="version"></p>

@@ -167,6 +167,22 @@ function setSide(mode) {
   return mode;
 }
 
+const NAV = {
+  back: (w) => w.navigationHistory.goBack(),
+  forward: (w) => w.navigationHistory.goForward(),
+  reload: (w) => w.reload(),
+  home: (w) => w.loadURL(HOME),
+};
+
+function gameNav(action) {
+  if (Object.hasOwn(NAV, action)) NAV[action](game.webContents);
+}
+
+function sendNav() {
+  const h = game.webContents.navigationHistory;
+  notify('nav', { back: h.canGoBack(), forward: h.canGoForward() });
+}
+
 function buildMenu() {
   const web = () => game.webContents;
   Menu.setApplicationMenu(Menu.buildFromTemplate([
@@ -193,10 +209,8 @@ function createWindow() {
   win = new BaseWindow({ width: 1500, height: 900, minWidth: 1000, minHeight: 640, title: 'Hex Sensei' });
 
   const gameSession = session.fromPartition('persist:game');
-  // 英語表示のログしか分析できないので、ブラウザの言語を英語として伝える。
-  // 一部のログイン先は Electron を拒むので、UA は普通の Chrome にする
-  const ua = gameSession.getUserAgent().replace(/(like Gecko\)).*?(?= Chrome\/)/, '$1').replace(/ Electron\/\S+/, '');
-  gameSession.setUserAgent(ua, 'en-US,en');
+  // 英語表示のログしか分析できないので、ブラウザの言語を英語として伝える。UA は偽らず、そのまま名乗る
+  gameSession.setUserAgent(gameSession.getUserAgent(), 'en-US,en');
 
   game = new WebContentsView({
     webPreferences: { session: gameSession, preload: path.join(__dirname, 'game-preload.js'), backgroundThrottling: false },
@@ -214,6 +228,8 @@ function createWindow() {
     return { action: 'deny' };
   });
   side.webContents.on('will-navigate', (e) => e.preventDefault());
+  game.webContents.on('did-navigate', sendNav);
+  game.webContents.on('did-navigate-in-page', sendNav);
   game.webContents.loadURL(HOME);
   side.webContents.loadFile(path.join(__dirname, 'side.html'));
   side.webContents.once('did-finish-load', () => checkUpdate(false));
@@ -230,6 +246,7 @@ function start() {
   handleSide('report', (id) => store.report(id));
   handleSide('import', importFolder);
   handleSide('setSide', setSide);
+  handleSide('gameNav', gameNav);
   handleSide('settings', () => ({ ...loadSettings(), version: app.getVersion() }));
   handleSide('saveSettings', saveSettings);
   handleSide('openData', () => shell.openPath(store.root));

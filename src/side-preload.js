@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('sensei', {
   report: call('report'),
   importFolder: call('import'),
   setSide: call('setSide'),
+  gameNav: call('gameNav'),
   settings: call('settings'),
   saveSettings: call('saveSettings'),
   openData: call('openData'),
@@ -17,4 +18,5 @@ contextBridge.exposeInMainWorld('sensei', {
   onAnalyzed: on('analyzed'),
   onRolls: on('rolls'),
   onSide: on('side'),
+  onNav: on('nav'),
 });
