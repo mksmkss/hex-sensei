@@ -96,9 +96,15 @@ app.whenReady().then(async () => {
     }
 
     await js(side, `document.getElementById('tab-history').click()`);
-    await until('成績', () => js(side, `document.querySelectorAll('#games tr').length === 1`));
+    await until('成績', () => js(side, `document.querySelectorAll('#games > *').length === 1`));
     await shot('history.png');
     console.log('PASS 成績に1試合');
+
+    await js(side, `document.querySelector('#games > *').click()`);
+    await until('レポートを開く', () => js(side, `!document.getElementById('teacher').hidden && !document.getElementById('report-back').hidden`));
+    await js(side, `document.getElementById('report-back').click()`);
+    await until('試合一覧に戻る', () => js(side, `!document.getElementById('history').hidden`));
+    console.log('PASS レポートから試合一覧に戻る');
 
     const display = () => js(game, `getComputedStyle(document.getElementById('in_game_ad_right')).display`);
     if ((await display()) === 'none') throw new Error('広告は初期状態で隠さないはず');
@@ -114,6 +120,13 @@ app.whenReady().then(async () => {
     await js(side, `document.getElementById('open').click()`);
     await until('開く', async () => sideWidth() > 200);
     console.log('PASS サイドバーの開閉');
+
+    await game.executeJavaScript(`location.href = '/login'`, true); // 操作なしの移動は「戻る」の対象にならない
+    await until('戻るボタンが有効', () => js(side, `!document.getElementById('nav-back').disabled`));
+    await shot('nav.png');
+    await js(side, `document.getElementById('nav-back').click()`);
+    await until('戻る', async () => new URL(game.getURL()).pathname === '/');
+    console.log('PASS 戻るボタンで前の画面へ');
 
     if (await js(game, `typeof window.sensei !== 'undefined' || typeof require !== 'undefined'`)) throw new Error('ゲーム画面にアプリの機能が漏れています');
     console.log('PASS ゲーム画面からアプリの機能は使えない');
